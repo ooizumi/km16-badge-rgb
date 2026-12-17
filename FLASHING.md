@@ -39,18 +39,18 @@ The [upstream guide](https://github.com/toptensoftware/rawMacroPad/tree/v0.2#sav
 
 ## 3. 校验与刷写 / Verify and flash
 
-从 [v0.1.0](https://github.com/ooizumi/km16-badge-rgb/releases/tag/v0.1.0) 下载 `km16-badge-rgb-v0.1.0.bin`。文件应为 24,552 字节。请先核对 SHA-256，再用第 1 键重新进入 DFU 并复查目标。刷写期间不要拔线。
+从 [v0.2.0](https://github.com/ooizumi/km16-badge-rgb/releases/tag/v0.2.0) 下载 `km16-badge-rgb-v0.2.0.bin`。文件应为 24,356 字节。请先核对 SHA-256，再用第 1 键重新进入 DFU 并复查目标。刷写期间不要拔线。
 
-Download the 24,552-byte release image and verify its SHA-256. Re-enter DFU and check the target again before writing. Never disconnect during the transfer.
+Download the 24,356-byte release image and verify its SHA-256. Re-enter DFU and check the target again before writing. Never disconnect during the transfer.
 
 ```sh
-shasum -a 256 km16-badge-rgb-v0.1.0.bin
-# 01704052ba0ba13a308341e42611a97edd193f5e35df60d4544b4474f93422f7
+shasum -a 256 km16-badge-rgb-v0.2.0.bin
+# 6de91c7d7fef329001a62f290d75193eab36ebf62366c29f0f0d12394655fe65
 ```
 
 ```sh
 dfu-util -l -d 1eaf:0003
-dfu-util -d 1eaf:0003 -a 2 -D km16-badge-rgb-v0.1.0.bin
+dfu-util -d 1eaf:0003 -a 2 -D km16-badge-rgb-v0.2.0.bin
 ```
 
 测试设备在传输完成后自动重启，工具随后读取最终状态时报告了 `LIBUSB_ERROR_PIPE`。遇到这个情况时，先确认传输已经结束，然后重新进入 DFU 读回校验。如果传输提前中断或校验不匹配，请停止使用该镜像。
@@ -64,8 +64,8 @@ from pathlib import Path
 from hashlib import sha256
 before = Path("before-a.bin").read_bytes()
 after = Path("after.bin").read_bytes()
-image = Path("km16-badge-rgb-v0.1.0.bin").read_bytes()
-if sha256(image).hexdigest() != "01704052ba0ba13a308341e42611a97edd193f5e35df60d4544b4474f93422f7":
+image = Path("km16-badge-rgb-v0.2.0.bin").read_bytes()
+if sha256(image).hexdigest() != "6de91c7d7fef329001a62f290d75193eab36ebf62366c29f0f0d12394655fe65":
     raise SystemExit("unexpected firmware image")
 if len(before) != 122880 or len(after) != 122880:
     raise SystemExit("incomplete readback")

@@ -1,6 +1,7 @@
 #include "KM16.h"
 #include "src/RawHID.h"
 #include "BadgeProbe.h"
+#include "LedReport.h"
 
 
 //#define DEV_RESET
@@ -71,7 +72,7 @@ void setup()
 
     km.setup();
 
-    // Set all LEDs red!
+    // Start the red watchdog indicator until a host connects.
     km.setEnableLeds(true);
     km.setIndicatorColor(INDICATOR_COLOR_RED);
     
@@ -126,7 +127,12 @@ void loop()
     if (RawHID.available())
     {
         uint8_t buf[64];
-        RawHID.recv(buf, sizeof(buf));
+        // Keep the USB ISR from replacing the current report mid-copy.
+        noInterrupts();
+        const int received = RawHID.recv(buf, sizeof(buf));
+        interrupts();
+        if (received != sizeof(buf))
+            return;
 
         // Process command based on first byte
         switch (buf[0])
@@ -161,68 +167,11 @@ void loop()
                 }
                 break;
 
-            case 0x04:
-                // Set all LEDs to single color
-                switch (buf[1])
-                {
-                    case 0:
-                        km.setKeyLeds((buf[2] << 16) | (buf[3] << 8) | (buf[4]));
-                        break;
-
-                    case 1:
-                        km.setUnderglow((buf[2] << 16) | (buf[3] << 8) | (buf[4]));
-                        break;
-
-                    case 2:
-                        km.setIndicatorColor(((buf[2] & 0x80) >> 5) | ((buf[3] & 0x80) >> 6) | ((buf[4] & 0x80) >> 7));
-                        break;
-
-                }
+            case 0x04: // Fill
+            case 0x05: // Array
+            case 0x06: // Single pixel
+                applyLedReport(km, buf);
                 break;
-
-            case 0x05:
-                // Set all LEDs to color array
-                switch (buf[1])
-                {
-                    case 0:
-                        for (int i=0; i<16; i++)
-                        {
-                            km.setKeyLed(i, (buf[i*3+2] << 16) | (buf[i*3+3] << 8) | (buf[i*3+4]));
-                        }
-                        break;
-
-                    case 1:
-                        for (int i=0; i<6; i++)
-                        {
-                            km.setUnderglow(i, (buf[i*3+2] << 16) | (buf[i*3+3] << 8) | (buf[i*3+4]));
-                        }
-                        break;
-
-                    case 2:
-                        km.setIndicatorColor(((buf[2] & 0x80) >> 5) | ((buf[3] & 0x80) >> 6) | ((buf[4] & 0x80) >> 7));
-                        break;
-                }
-                break;
-
-            case 0x06:
-                // Set a single led
-                switch (buf[1])
-                {
-                    case 0:
-                        km.setKeyLed(buf[2], (buf[+3] << 16) | (buf[4] << 8) | (buf[5]));
-                        break;
-
-                    case 1:
-                        km.setUnderglow(buf[2], (buf[3] << 16) | (buf[4] << 8) | (buf[5]));
-                        break;
-
-                    case 2:
-                        if (buf[2] == 0)
-                        {
-                            km.setIndicatorColor(((buf[3] & 0x80) >> 5) | ((buf[4] & 0x80) >> 6) | ((buf[5] & 0x80) >> 7));
-                        }
-                        break;
-                }
 
 
             case 0xFF:

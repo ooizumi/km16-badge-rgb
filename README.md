@@ -1,6 +1,6 @@
 # KM16 Badge RGB
 
-[English](README.en.md) · [下载 v0.1.0 测试版](https://github.com/ooizumi/km16-badge-rgb/releases/tag/v0.1.0) · [备份、刷写与恢复](FLASHING.md)
+[English](README.en.md) · [下载 v0.2.0 测试版](https://github.com/ooizumi/km16-badge-rgb/releases/tag/v0.2.0) · [备份、刷写与恢复](FLASHING.md)
 
 > [!WARNING]
 > **非官方测试固件。使用者自行承担全部风险和后果。**
@@ -11,7 +11,7 @@
 >
 > **Unofficial test firmware. Use at your own risk.** See the [English disclaimer](README.en.md).
 
-这版固件让 KM16 右侧的 MMD 铭牌在蓝色和红色之间平滑过渡。按住右下角的键上电，就可以直接看灯效、转动旋钮混色。电脑不需要运行灯效软件。
+在普通 USB 模式下，电脑可以用 8 位 RGB 分量调节 KM16 右侧的 MMD 铭牌。按住右下角的第 16 键上电，也可以直接用旋钮混色。
 
 已在一台搭载 STM32F103CB 的 KM16 上确认整块铭牌平滑变色。三路 PWM 分别控制红、绿、蓝的亮度，每路有 256 个设定值。整块铭牌在同一时刻显示同一种混合色，彩虹效果会随时间变色。
 
@@ -20,10 +20,24 @@
 | 插入 USB 时的操作 | 启动后的状态 |
 | --- | --- |
 | 按住右下角第 16 键，看到铭牌亮红后松开 | 进入独立灯光测试。键盘暂时不会向电脑报告按键和旋钮事件 |
-| 松开所有键，重新插入 | 退出测试，恢复 [rawMacroPad v0.2](https://github.com/toptensoftware/rawMacroPad/tree/v0.2) 的 Raw HID 模式 |
+| 松开所有键，重新插入 | 进入普通 USB 模式，使用 Raw HID 协议控制按键灯、底灯和铭牌 |
 | 按住左上角第 1 键，插好后松开 | 进入 DFU 刷写模式。请按[刷写指南](FLASHING.md)操作 |
 
 普通启动使用 Raw HID 协议，需要兼容的电脑端程序。刷入后原厂 VIA 功能会被替换。直接重插不会恢复原厂固件，恢复时需要写回自己的备份。
+
+## 普通 USB 模式
+
+电脑向 `1209:88BF` 发送 64 字节的 Raw HID 报告。表内是设备收到的十六进制字节，未列出的尾部字节填零。部分 HID 客户端会在这 64 字节前另加一个值为零的报告 ID。
+
+| 报告开头 | 作用 |
+| --- | --- |
+| `01 00 00` | 关闭看门狗闪烁。需要超时保护时也可设置非零超时并定期续期 |
+| `02 01` | 打开 LED 总电源 |
+| `04 02 40 00 BF` | 将铭牌设为偏蓝的紫色，红 64、绿 0、蓝 191 |
+| `05 02 40 00 BF` | 用颜色数组设置同一颜色，铭牌只取第一组 RGB |
+| `06 02 00 40 00 BF` | 单独设置铭牌，唯一有效的位置为 0 |
+
+铭牌收到新颜色后会保持该配比。电脑只需在颜色或亮度改变时发送新的 RGB 值。仅支持开关的旧客户端可以继续用 0 和 255 指定各通道的状态。对于中间值，固件现在会按亮度输出。单灯指令 `06` 会忽略无效位置，处理完成后不会再误触发重启。
 
 ## 灯光测试
 
@@ -38,9 +52,9 @@
 
 ## 工作原理与范围
 
-[BadgeProbe.h](firmware/km16/BadgeProbe.h) 在启动 Raw HID 之前检查第 16 键。测试模式使用 TIM4 的前三个通道，以 2 kHz 驱动低电平点亮的 PB6（绿）、PB7（蓝）、PB8（红）。PB9 继续发送底灯数据。[BadgePattern.h](firmware/km16/BadgePattern.h) 负责生成渐变和处理旋钮输入。
+[BadgeProbe.h](firmware/km16/BadgeProbe.h) 在启动 Raw HID 之前检查第 16 键。两个模式共用 [BadgePwm.h](firmware/km16/BadgePwm.h) 的 TIM4 前三个通道，以 2 kHz 驱动低电平点亮的 PB6（绿）、PB7（蓝）、PB8（红）。PB9 继续发送底灯数据。[BadgePattern.h](firmware/km16/BadgePattern.h) 负责生成渐变和处理旋钮输入。
 
-普通模式沿用上游的指示灯命令，每个颜色通道只有开和关。这个版本的连续调色只在独立测试模式下生效。普通模式未连接兼容客户端时，红色指示灯会按上游的看门狗逻辑闪烁。
+[LedReport.h](firmware/km16/LedReport.h) 负责按灯组和位置解析三种 RGB 指令。普通模式未连接兼容客户端时，红色指示灯会按上游的看门狗逻辑闪烁。
 
 ## 编译与测试
 
@@ -63,6 +77,8 @@ arduino-cli compile --jobs 5 --build-path "$PWD/build" --output-dir "$PWD/out" \
 mkdir -p build
 c++ -std=c++17 -Wall -Wextra -Werror tests/check_pattern.cpp -o build/check_pattern
 ./build/check_pattern
+c++ -std=c++17 -Wall -Wextra -Werror tests/check_reports.cpp -o build/check_reports
+./build/check_reports
 ```
 
 ## 来源与许可

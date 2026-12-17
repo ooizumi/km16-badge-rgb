@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Encoder.h"
+#include "BadgePwm.h"
 
 #define _countof(array) (sizeof(array) / sizeof(array[0]))
 
@@ -22,14 +23,8 @@ const int ledmap[] = {
     0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11, 15, 14, 13, 12
 };
 
-#define INDICATOR_COLOR_BLACK 0b000   // 0
-#define INDICATOR_COLOR_BLUE 0b001    // 1
-#define INDICATOR_COLOR_GREEN 0b010   // 2
-#define INDICATOR_COLOR_CYAN 0b011    // 3
-#define INDICATOR_COLOR_RED 0b100     // 4
-#define INDICATOR_COLOR_MAGENTA 0b101 // 5
-#define INDICATOR_COLOR_YELLOW 0b110  // 6
-#define INDICATOR_COLOR_WHITE 0b111   // 7
+constexpr uint32_t INDICATOR_COLOR_BLACK = badge::rgb(0, 0, 0);
+constexpr uint32_t INDICATOR_COLOR_RED = badge::rgb(255, 0, 0);
 
 #define UNDERGLOW_BACK_RIGHT 0
 #define UNDERGLOW_BACK_CENTER 1
@@ -67,13 +62,9 @@ public:
         pinMode(PB14, OUTPUT);
         digitalWrite(PB14, LOW); // Power disable to start with
 
-        // Level LEDs
-        pinMode(PB6, OUTPUT);
-        pinMode(PB7, OUTPUT);
-        pinMode(PB8, OUTPUT);
-        digitalWrite(PB6, HIGH);
-        digitalWrite(PB7, HIGH);
-        digitalWrite(PB8, HIGH);
+        // Configure active-low PWM before enabling power, in either boot mode.
+        badge::startPwm();
+        _indicatorColor = INDICATOR_COLOR_BLACK;
 
         // Configure underglow
         GPIOB->CRH &= ~(0xF << 4); // Configure PB9 as 50MHz push-pull output
@@ -152,17 +143,15 @@ public:
         return _enableLeds;
     }
 
-    void setIndicatorColor(int color)
+    void setIndicatorColor(uint32_t rgb)
     {
-        if (_indicatorColor == color)
+        if (_indicatorColor == rgb)
             return;
-        _indicatorColor = color;
-        digitalWrite(PB8, (color & 0x4) ? LOW : HIGH);
-        digitalWrite(PB6, (color & 0x2) ? LOW : HIGH);
-        digitalWrite(PB7, (color & 0x1) ? LOW : HIGH);
+        _indicatorColor = rgb;
+        badge::writePwm(rgb);
     }
 
-    int getIndicatorColor()
+    uint32_t getIndicatorColor() const
     {
         return _indicatorColor;
     }
@@ -272,7 +261,7 @@ private:
 
     bool _enableLeds = false;
 
-    int _indicatorColor = 0;
+    uint32_t _indicatorColor = INDICATOR_COLOR_BLACK;
 
     bool _underglowDirty = false;
     bool _underglowEnabled = false;

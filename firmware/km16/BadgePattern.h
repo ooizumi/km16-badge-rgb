@@ -2,6 +2,10 @@
 #include <stdint.h>
 
 namespace badge {
+constexpr uint32_t rgb(uint8_t r, uint8_t g, uint8_t b) {
+    return (uint32_t(r) << 16) | (uint32_t(g) << 8) | b;
+}
+
 struct Frame {
     uint8_t r, g, b;  // Brightness. 0 is dark, 255 is fully on.
     uint8_t slots;    // Bit n names underglow position n+1, never a pointer/index.

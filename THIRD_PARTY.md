@@ -2,9 +2,9 @@
 
 ## Firmware
 
-This project adds a standalone KM16 badge test to Topten Software's [rawMacroPad v0.2](https://github.com/toptensoftware/rawMacroPad/tree/090338200303f569c13ff1334ccfc6a791d256f8/firmware/km16). The pinned commit is `090338200303f569c13ff1334ccfc6a791d256f8`. The original [MIT notice](LICENSE) is included unchanged. The badge additions are also provided under MIT. Components with separate notices retain their own licenses.
+This project adds USB badge PWM and a standalone test to Topten Software's [rawMacroPad v0.2](https://github.com/toptensoftware/rawMacroPad/tree/090338200303f569c13ff1334ccfc6a791d256f8/firmware/km16). The pinned commit is `090338200303f569c13ff1334ccfc6a791d256f8`. The original [MIT notice](LICENSE) is included unchanged. The badge additions are also provided under MIT. Components with separate notices retain their own licenses.
 
-The test adds `BadgePattern.h` and `BadgeProbe.h`, a boot-time selection in `km16.ino`, and an isolated eight-position underglow sender in `KM16.h`. The repository keeps the upstream encoder and USB files and omits the upstream automatic flashing script.
+The project adds `BadgePattern.h`, `BadgeProbe.h`, `BadgePwm.h` and `LedReport.h`. It updates the PWM driver, boot selection and LED commands in `KM16.h` and `km16.ino`. The upstream encoder and USB files retain their notices. The automatic flashing script is omitted.
 
 ## ST USB components
 
@@ -25,6 +25,6 @@ The firmware uses the [STM32duino 3.0.0 board package](https://github.com/stm32d
 | CMSIS | STM32F1 device headers and [Arm CMSIS 6.3.0](https://github.com/stm32duino/ArduinoModule-CMSIS/releases/download/6.3.0/CMSIS-6.3.0.tar.bz2), including Arm Limited core headers, copyright © 2009–2024. [Apache 2.0](licenses/STM32F1-CMSIS.md) |
 | GNU Arm toolchain | xPack Arm GNU GCC 14.2.1-1.1, [GCC Runtime Library Exception](licenses/COPYING.RUNTIME), [GPL 3](licenses/COPYING3) and [newlib 4.4.0 notices](licenses/COPYING.NEWLIB) |
 
-The [v0.1.0 release](https://github.com/ooizumi/km16-badge-rgb/releases/tag/v0.1.0) includes the sketch source and a separate `STM32duino-3.0.0-core-source.tar.gz` containing the unmodified Arduino core, SrcWrapper and USBDevice library sources from the board package. Install the full board package for the remaining drivers, variant and build tools. The archive contains source code, not a firmware image.
+The [v0.2.0 release](https://github.com/ooizumi/km16-badge-rgb/releases/tag/v0.2.0) includes the sketch source and a separate `STM32duino-3.0.0-core-source.tar.gz` containing the unmodified Arduino core, SrcWrapper and USBDevice library sources from the board package. Install the full board package for the remaining drivers, variant and build tools. The archive contains source code, not a firmware image.
 
 To relink with a modified Arduino core, install the pinned board package using the [build instructions](README.md#编译与测试), replace the corresponding library sources in your local installation, then rebuild the sketch in a fresh build directory. The firmware may be modified for personal use and reverse engineered for debugging those modifications as provided by the LGPL. The licenses of individual components continue to apply.
