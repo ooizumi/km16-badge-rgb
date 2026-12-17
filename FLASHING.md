@@ -53,9 +53,9 @@ dfu-util -l -d 1eaf:0003
 dfu-util -d 1eaf:0003 -a 2 -D km16-badge-rgb-v0.2.0.bin
 ```
 
-测试设备在传输完成后自动重启，工具随后读取最终状态时报告了 `LIBUSB_ERROR_PIPE`。遇到这个情况时，先确认传输已经结束，然后重新进入 DFU 读回校验。如果传输提前中断或校验不匹配，请停止使用该镜像。
+部分引导程序会在传输完成后立即重启，工具随后读取最终状态时可能报告 `LIBUSB_ERROR_PIPE`。遇到这个情况时，先确认传输已经结束，然后重新进入 DFU 读回校验。如果传输提前中断或校验不匹配，请停止使用该镜像。
 
-The tested unit rebooted after the transfer, so the final status request returned `LIBUSB_ERROR_PIPE`. Wait for the transfer to finish, re-enter DFU and check the readback. A premature interruption or mismatch is a failure.
+The final status request may return `LIBUSB_ERROR_PIPE` if the device immediately reboots after the transfer. Wait for the transfer to finish, re-enter DFU and check the readback. A premature interruption or mismatch is a failure.
 
 ```sh
 dfu-util -d 1eaf:0003 -a 2 -U after.bin

@@ -9,7 +9,7 @@
 >
 > This project is provided as is, without any express or implied warranty. To the fullest extent permitted by applicable law, the authors, maintainers and contributors disclaim liability for any resulting loss or damage.
 
-This firmware enables full 8-bit RGB control of the KM16 MMD badge over USB and includes a standalone color test. It uses three hardware PWM channels with 256 brightness settings per channel. One STM32F103CB unit showed a smooth blue-to-red transition across the entire badge. The rainbow cycles through colors over time. The badge displays a single mixed color at a time.
+This firmware enables full 8-bit RGB control of the KM16 MMD badge over USB and includes a standalone color test. It uses three hardware PWM channels with 256 brightness settings per channel. One STM32F103CB unit showed a smooth blue-to-red transition across the entire badge in standalone mode. The new USB controls have passed ARM emulation and report tests. The rainbow cycles through colors over time. The badge displays a single mixed color at a time.
 
 ## Start the test
 
