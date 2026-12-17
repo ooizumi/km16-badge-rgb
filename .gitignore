@@ -1,0 +1,14 @@
+/build/
+/out/
+.DS_Store
+*.bin
+*.elf
+*.hex
+*.map
+*.log
+*.dfu
+*.bak
+*.dump
+*.tar.gz
+*.zip
+.env*
